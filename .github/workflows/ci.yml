@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 env:
-  # selfcert-kit commit whose minimal example the pvtr job evaluates
+  # kit commit whose minimal example the pvtr job evaluates
   KIT_REF: 10cbeffd39780ca54e08743afa1de7858d31591f # kit v0.1.0-alpha.1
 jobs:
   test:
