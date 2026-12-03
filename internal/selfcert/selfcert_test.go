@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/TakashiNinjouji/selfcert-pvtr/data"
+	"github.com/self-assessment-automation/pvtr-selfassess/data"
 	"github.com/spf13/viper"
 )
 

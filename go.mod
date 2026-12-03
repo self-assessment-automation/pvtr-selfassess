@@ -1,4 +1,4 @@
-module github.com/TakashiNinjouji/selfcert-pvtr
+module github.com/self-assessment-automation/pvtr-selfassess
 
 go 1.26.2
 

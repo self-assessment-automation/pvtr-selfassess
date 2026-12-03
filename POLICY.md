@@ -1,6 +1,6 @@
 # Open source license compliance and security assurance policy
 
-Version 1.0 for selfcert-pvtr. This version takes effect when the maintainer
+Version 1.0 for pvtr-selfassess. This version takes effect when the maintainer
 records its adoption in the reviews of OC-5230-01 and OC-18974-01 in
 `compliance/records/assessments.json`. See the
 [procedures](compliance/PROCEDURES.md) for implementation.

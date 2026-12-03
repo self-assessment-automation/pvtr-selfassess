@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Command selfcert-pvtr is a Privateer plugin that evaluates a project's
+// Command pvtr-selfassess is a Privateer plugin that evaluates a project's
 // OpenChain self-certification evidence against the Gemara checklist
 // catalogs. Run it from pvtr, or directly:
 //
-//	selfcert-pvtr evaluate --root . --out output/pvtr-checklist-evaluation.json
+//	pvtr-selfassess evaluate --root . --out output/pvtr-checklist-evaluation.json
 //
 // It never certifies anything or issues a declaration.
 package main
@@ -15,12 +15,12 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/TakashiNinjouji/selfcert-pvtr/data"
-	"github.com/TakashiNinjouji/selfcert-pvtr/internal/selfcert"
 	"github.com/gemaraproj/go-gemara"
 	"github.com/privateerproj/privateer-sdk/command"
 	"github.com/privateerproj/privateer-sdk/pluginkit"
 	"github.com/privateerproj/privateer-sdk/shared"
+	"github.com/self-assessment-automation/pvtr-selfassess/data"
+	"github.com/self-assessment-automation/pvtr-selfassess/internal/selfcert"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )

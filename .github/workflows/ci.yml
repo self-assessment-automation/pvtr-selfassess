@@ -8,7 +8,7 @@ permissions:
   contents: read
 env:
   # selfcert-kit commit whose minimal example the pvtr job evaluates
-  KIT_REF: 423d4e563f791f2bcdf16cfa136cdec88c3f8b86
+  KIT_REF: 5e1c0232b6be9e1ef4431ca8d2956552f6bd334f
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -41,7 +41,7 @@ jobs:
           go test ./...
       - name: Build
         if: ${{ !cancelled() }}
-        run: go build -trimpath -o bin/selfcert-pvtr ./cmd/selfcert-pvtr
+        run: go build -trimpath -o bin/pvtr-selfassess ./cmd/pvtr-selfassess
   pvtr:
     # Run the plugin from the Privateer CLI on the selfcert kit's minimal
     # example. Not a required check.
@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: TakashiNinjouji/selfcert-kit
+          repository: self-assessment-automation/kit
           ref: ${{ env.KIT_REF }}
           path: .kit
           persist-credentials: false
@@ -74,9 +74,9 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/privateerproj/pvtr/e7353991ba2930c598c4116ab7463c3a2b8d7d4e/install.sh -o "$RUNNER_TEMP/install.sh"
           PVTR_VERSION=v0.24.3 bash "$RUNNER_TEMP/install.sh" -p "$RUNNER_TEMP/bin" -y
           mkdir -p "$RUNNER_TEMP/plugins"
-          go build -trimpath -o "$RUNNER_TEMP/plugins/selfcert-pvtr" ./cmd/selfcert-pvtr
+          go build -trimpath -o "$RUNNER_TEMP/plugins/pvtr-selfassess" ./cmd/pvtr-selfassess
           cat > "$RUNNER_TEMP/plugins/plugins.json" <<'JSON'
-          {"plugins": {"TakashiNinjouji/selfcert-pvtr@local": {"name": "TakashiNinjouji/selfcert-pvtr", "version": "local", "binaryPath": "selfcert-pvtr"}}}
+          {"plugins": {"self-assessment-automation/pvtr-selfassess@local": {"name": "self-assessment-automation/pvtr-selfassess", "version": "local", "binaryPath": "pvtr-selfassess"}}}
           JSON
       - name: Run from pvtr
         run: |
@@ -87,7 +87,7 @@ jobs:
           output: gemara
           services:
             example:
-              plugin: TakashiNinjouji/selfcert-pvtr
+              plugin: self-assessment-automation/pvtr-selfassess
               policy:
                 catalogs: [OPENCHAIN-SELFCERT]
                 applicability: [project]
