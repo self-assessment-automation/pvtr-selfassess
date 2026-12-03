@@ -1,7 +1,7 @@
 {
   "target": {
-    "id": "selfcert-pvtr",
-    "name": "selfcert-pvtr"
+    "id": "pvtr-selfassess",
+    "name": "pvtr-selfassess"
   },
   "mapping": "compliance/checklist.json",
   "reviews": "compliance/records/assessments.json",

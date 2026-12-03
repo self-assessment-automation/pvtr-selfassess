@@ -1,4 +1,4 @@
-# selfcert-pvtr
+# pvtr-selfassess
 
 A [Privateer](https://github.com/privateerproj/pvtr) plugin that
 evaluates a project's OpenChain ISO/IEC 5230 and ISO/IEC 18974
@@ -19,13 +19,13 @@ anything or issue a declaration.
 
 The local supplements cover what a Gemara v1.6.0 Policy cannot state.
 They are referenced from the Policy's `mapping-references` and listed in
-the kit's [GEMARA-SUPPLEMENTS.md](https://github.com/TakashiNinjouji/selfcert-kit/blob/main/GEMARA-SUPPLEMENTS.md).
+the kit's [GEMARA-SUPPLEMENTS.md](https://github.com/self-assessment-automation/kit/blob/main/GEMARA-SUPPLEMENTS.md).
 
 ## Use
 
 ```bash
-go install github.com/TakashiNinjouji/selfcert-pvtr/cmd/selfcert-pvtr@<commit>
-selfcert-pvtr evaluate --root . --out output/pvtr-checklist-evaluation.json
+go install github.com/self-assessment-automation/pvtr-selfassess/cmd/pvtr-selfassess@<commit>
+pvtr-selfassess evaluate --root . --out output/pvtr-checklist-evaluation.json
 ```
 
 `evaluate` runs the steps through the Privateer SDK and writes one Gemara
@@ -42,7 +42,7 @@ writes the SDK's Gemara output:
 ```yaml
 services:
   example:
-    plugin: TakashiNinjouji/selfcert-pvtr
+    plugin: self-assessment-automation/pvtr-selfassess
     policy:
       catalogs: [OPENCHAIN-SELFCERT]
       applicability: [project]
@@ -67,7 +67,7 @@ kit's minimal example. How the four repositories and the Gemara documents fit to
 
 ## Self-assessment of this repository
 
-This repository uses the [selfcert kit](https://github.com/TakashiNinjouji/selfcert-kit)
+This repository uses the [selfcert kit](https://github.com/self-assessment-automation/kit)
 on itself. `kit init` added [POLICY.md](POLICY.md),
 [compliance/](compliance/) and [selfcert.json](selfcert.json), and the
 [selfcert workflow](.github/workflows/selfcert.yml) evaluates them on each
@@ -80,7 +80,7 @@ in which any project starts.
 
 ```bash
 go test ./...
-go build ./cmd/selfcert-pvtr
+go build ./cmd/pvtr-selfassess
 ```
 
 ## License

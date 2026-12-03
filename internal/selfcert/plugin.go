@@ -15,7 +15,7 @@ import (
 // Plugin identity.
 const (
 	PluginName = "selfcert"
-	PluginURI  = "https://github.com/TakashiNinjouji/selfcert-pvtr"
+	PluginURI  = "https://github.com/self-assessment-automation/pvtr-selfassess"
 )
 
 // Run is the payload the steps inspect: the project and its rule outcomes.
@@ -116,7 +116,7 @@ func Steps(src Sources) (map[string][]gemara.AssessmentStep, error) {
 func NewOrchestrator(version string, src Sources, sink **Run) (*pluginkit.EvaluationOrchestrator, error) {
 	o := &pluginkit.EvaluationOrchestrator{
 		PluginName: PluginName, PluginVersion: version, PluginUri: PluginURI,
-		Publisher: "TakashiNinjouji", License: "Apache-2.0",
+		Publisher: "self-assessment-automation", License: "Apache-2.0",
 	}
 	if err := o.AddReferenceCatalogs(src.CatalogDir, src.FS); err != nil {
 		return nil, fmt.Errorf("catalogs: %w", err)
