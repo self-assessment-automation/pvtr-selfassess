@@ -83,6 +83,7 @@ type Review struct {
 	ReviewedAt string // YYYY-MM-DD in the timezone of the recorded start
 	Rationale  string
 	Evidence   []Evidence
+	Log        string // identifier of the review Evaluation Log the answer was read from
 }
 
 // ProjectChecks are the outcomes of project-specific checks, read from the
@@ -170,6 +171,7 @@ type Policy struct {
 
 type reviewLog struct {
 	Metadata struct {
+		ID     string `json:"id"`
 		Type   string `json:"type"`
 		Author struct {
 			ID   string `json:"id"`
@@ -392,7 +394,10 @@ func (p *Project) loadReviews() error {
 				return fmt.Errorf("more than one review of %s", id)
 			}
 			a := e.AssessmentLogs[0]
-			r := Review{Reviewer: log.Metadata.Author.ID, Rationale: a.Message}
+			r := Review{Reviewer: log.Metadata.Author.ID, Rationale: a.Message, Log: log.Metadata.ID}
+			if r.Log == "" {
+				r.Log = reviewLogID(p.Config.Target.ID, r.Reviewer)
+			}
 			switch a.Result {
 			case "Passed":
 				r.Answer = "yes"
@@ -500,4 +505,12 @@ func (p *Project) loadProjectChecks(path string) error {
 		}
 	}
 	return nil
+}
+
+// reviewLogID is the identifier the kit gives a reviewer's Evaluation Log.
+func reviewLogID(target, login string) string {
+	if target == "" {
+		target = "project"
+	}
+	return strings.ToUpper(target) + "-REVIEWS-" + strings.ToUpper(login)
 }

@@ -5,6 +5,8 @@ package selfcert
 import (
 	"encoding/json"
 	"fmt"
+	"sort"
+	"strings"
 
 	"github.com/gemaraproj/go-gemara"
 )
@@ -16,7 +18,8 @@ const GemaraVersion = "1.6.0"
 // Gemara v1.6.0 document. It keeps the SDK's results, which must equal the
 // rule outcomes, and corrects what the SDK writes differently: the schema
 // version, the message (that of the rule that decided the result rather than
-// of the last step) and the step names.
+// of the last step) and the step names. It adds what the SDK does not
+// write: the assessment plan and the evidence each result rests on.
 func BuildLog(run *Run, sdk gemara.EvaluationLog, version string) (map[string]any, error) {
 	raw, err := json.Marshal(sdk)
 	if err != nil {
@@ -31,6 +34,7 @@ func BuildLog(run *Run, sdk gemara.EvaluationLog, version string) (map[string]an
 		return nil, fmt.Errorf("SDK log has %d evaluations, want %d", len(evaluations), len(run.Project.Items))
 	}
 	results := []string{}
+	references := map[string]bool{}
 	for _, e := range evaluations {
 		entry := e.(map[string]any)
 		id, _ := entry["control"].(map[string]any)["entry-id"].(string)
@@ -56,6 +60,13 @@ func BuildLog(run *Run, sdk gemara.EvaluationLog, version string) (map[string]an
 		if plan := planOf(run.Project, id); plan != "" {
 			a["plan"] = map[string]any{"reference-id": run.policyID(), "entry-id": plan}
 		}
+		stamp, _ := a["end"].(string)
+		if evidence := evidenceOf(run.Project, id, ran, stamp); len(evidence) > 0 {
+			a["evidence"] = evidence
+			for _, e := range evidence {
+				references[e["source"].(map[string]any)["reference-id"].(string)] = true
+			}
+		}
 	}
 	meta, _ := doc["metadata"].(map[string]any)
 	if meta == nil {
@@ -67,11 +78,20 @@ func BuildLog(run *Run, sdk gemara.EvaluationLog, version string) (map[string]an
 	meta["gemara-version"] = GemaraVersion
 	meta["description"] = "All 69 checklist assessments evaluated by the selfcert Privateer plugin " + version +
 		" from the Policy and the review logs"
-	meta["mapping-references"] = []any{
+	mapping := []any{
 		map[string]any{"id": CatalogID, "title": "OpenChain self-certification checklist controls", "version": GemaraVersion},
 		map[string]any{"id": run.policyID(), "title": "Self-certification policy", "version": GemaraVersion,
 			"description": "Gemara Policy in gemara-policy.json"},
 	}
+	ids := make([]string, 0, len(references))
+	for ref := range references {
+		ids = append(ids, ref)
+	}
+	sort.Strings(ids)
+	for _, ref := range ids {
+		mapping = append(mapping, map[string]any{"id": ref, "title": "Evaluation Log " + ref, "version": GemaraVersion})
+	}
+	meta["mapping-references"] = mapping
 	cfg := run.Project.Config
 	if cfg.Target.ID != "" {
 		doc["target"] = map[string]any{"id": cfg.Target.ID, "name": cfg.Target.Name, "type": "Software"}
@@ -85,6 +105,39 @@ func worst(results []string) string {
 	for _, r := range results {
 		if severity(r) > severity(out) {
 			out = r
+		}
+	}
+	return out
+}
+
+// evidenceOf returns the Gemara evidence entries that point to the records
+// an item's result rests on, as the kit's evaluator writes them: the entry
+// of the review log the answer was read from, the result of each technical
+// check in the item's plan, and the project-check entry when that rule ran.
+func evidenceOf(p *Project, id string, ran []string, stamp string) []map[string]any {
+	var item *Item
+	for i := range p.Items {
+		if p.Items[i].ID == id {
+			item = &p.Items[i]
+		}
+	}
+	if item == nil {
+		return nil
+	}
+	entry := func(suffix, description, ref, entryID string) map[string]any {
+		return map[string]any{"id": id + suffix, "type": "EvaluationLog", "collected-at": stamp,
+			"description": description, "source": map[string]any{"reference-id": ref, "entry-id": entryID}}
+	}
+	var out []map[string]any
+	if r, ok := p.Reviews[id]; ok && r.Reviewer != "" {
+		out = append(out, entry("-review", "Maintainer review", r.Log, id))
+	}
+	for _, c := range item.Checks {
+		out = append(out, entry("-check-"+c, "Technical check "+c, TechnicalID+"-EVAL", "CHECK-"+strings.ToUpper(c)))
+	}
+	for _, step := range ran {
+		if step == "project-checks" {
+			out = append(out, entry("-project-checks", "Project-specific checks", CatalogID+"-PROJECT-CHECKS", id))
 		}
 	}
 	return out

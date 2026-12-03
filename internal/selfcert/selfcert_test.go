@@ -307,6 +307,8 @@ func TestOrchestratorMatchesTheRules(t *testing.T) {
 	f := newFixture(t)
 	f.review("OC-5230-01", "Passed", "2026-12-01")
 	f.review("OC-5230-02", "Failed", "2026-12-01")
+	f.checks["OC-5230-03"] = []string{"build"}
+	f.results = []map[string]any{{"id": "build", "exit": 0}}
 	f.load("2026-12-03")
 
 	var last *Run
@@ -343,6 +345,37 @@ func TestOrchestratorMatchesTheRules(t *testing.T) {
 		if steps := a["steps"].([]string); len(steps) == 0 || a["message"] == "" {
 			t.Errorf("%v: steps %v message %q", entry["control"], steps, a["message"])
 		}
+	}
+	evidence := map[string][]string{}
+	for _, e := range doc["evaluations"].([]any) {
+		entry := e.(map[string]any)
+		a := entry["assessment-logs"].([]any)[0].(map[string]any)
+		evs, _ := a["evidence"].([]map[string]any)
+		for _, ev := range evs {
+			src := ev["source"].(map[string]any)
+			id := entry["control"].(map[string]any)["entry-id"].(string)
+			evidence[id] = append(evidence[id], src["reference-id"].(string)+"/"+src["entry-id"].(string))
+		}
+	}
+	wantEvidence := map[string][]string{
+		"OC-5230-01": {"FIXTURE-REVIEWS-MAINTAINER/OC-5230-01"},
+		"OC-5230-02": {"FIXTURE-REVIEWS-MAINTAINER/OC-5230-02"},
+		"OC-5230-03": {TechnicalID + "-EVAL/CHECK-BUILD"},
+	}
+	for id, w := range wantEvidence {
+		if strings.Join(evidence[id], ",") != strings.Join(w, ",") {
+			t.Errorf("%s evidence %v, want %v", id, evidence[id], w)
+		}
+	}
+	if len(evidence) != len(wantEvidence) {
+		t.Errorf("evidence for %d items, want %d: %v", len(evidence), len(wantEvidence), evidence)
+	}
+	refs := map[string]bool{}
+	for _, r := range doc["metadata"].(map[string]any)["mapping-references"].([]any) {
+		refs[r.(map[string]any)["id"].(string)] = true
+	}
+	if !refs["FIXTURE-REVIEWS-MAINTAINER"] || !refs[TechnicalID+"-EVAL"] {
+		t.Errorf("mapping references %v", refs)
 	}
 	want := map[string]string{"OC-5230-01": Passed, "OC-5230-02": Failed, "OC-5230-03": NeedsReview}
 	for id, r := range want {
