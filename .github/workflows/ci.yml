@@ -8,7 +8,7 @@ permissions:
   contents: read
 env:
   # selfcert-kit commit whose minimal example the pvtr job evaluates
-  KIT_REF: 5e1c0232b6be9e1ef4431ca8d2956552f6bd334f
+  KIT_REF: 10cbeffd39780ca54e08743afa1de7858d31591f # kit v0.1.0-alpha.1
 jobs:
   test:
     runs-on: ubuntu-24.04
